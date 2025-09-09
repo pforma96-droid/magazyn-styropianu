@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Produkt</title>
+<style>
+body{font-family:Arial,sans-serif;margin:20px;background:#f7f7f7;color:#111;}
+table{border-collapse:collapse;width:100%; margin-top:10px;}
+th, td{border:1px solid #ccc;padding:6px;text-align:center;}
+input[type="number"]{width:60px;padding:4px;}
+button{padding:4px 8px;margin:2px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<h2 id="productName">Produkt</h2>
+<button onclick="window.location.href='index.html'">Wróć do magazynu</button>
+
+<table>
+<thead>
+<tr>
+<th>Grubość (cm)</th>
+<th>Ilość</th>
+<th>Akcje</th>
+<th>Stan magazynowy</th>
+</tr>
+</thead>
+<tbody id="tableBody">
+<!-- wiersze wygenerowane przez JS -->
+</tbody>
+</table>
+
+<script>
+const HISTORY_KEY='magazyn_history_multi';
+const STOCK_KEY='magazyn_stock';
+
+// Pobranie nazwy produktu z URL
+function getQueryParam(param){
+const params = new URLSearchParams(window.location.search);
+return params.get(param) || 'Nieznany produkt';
+}
+const productName = getQueryParam('name');
+document.getElementById('productName').textContent = productName;
+
+// Pobranie imienia użytkownika
+let userName = sessionStorage.getItem('magazyn_user');
+if(!userName){
+userName = prompt("Wpisz swoje imię:");
+if(!userName) userName = "Nieznany";
+sessionStorage.setItem('magazyn_user', userName);
+}
+
+function nowString(){ return new Date().toLocaleString('pl-PL'); }
+function loadHistory(){ return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]'); }
+function saveHistory(hist){ localStorage.setItem(HISTORY_KEY, JSON.stringify(hist)); }
+function loadStock(){ return JSON.parse(localStorage.getItem(STOCK_KEY)||'{}'); }
+function saveStock(stock){ localStorage.setItem(STOCK_KEY, JSON.stringify(stock)); }
+
+// Zaktualizuj widok stanu magazynowego
+function updateStockDisplay(size){
+const stock = loadStock();
+const key = productName+'-'+size;
+const td = document.getElementById('stock-'+size);
+td.textContent = stock[key] || 0;
+}
+
+function addAction(size, action){
+const input = document.getElementById('amount-'+size);
+let amount = Number(input.value);
+if(isNaN(amount) || amount<0) amount = 1;
+const type = `${productName} - ${size} cm`;
+
+// Aktualizacja historii
+const hist = loadHistory();
+hist.unshift({time: nowString(), user: userName, type, action, amount});
+saveHistory(hist);
+
+// Aktualizacja stanu magazynowego
+const stock = loadStock();
+const key = productName+'-'+size;
+let current = stock[key] || 0;
+if(action === 'Zabrane') current -= amount;
+if(action === 'Zaniesione') current += amount;
+if(current<0) current = 0;
+stock[key] = current;
+saveStock(stock);
+
+updateStockDisplay(size);
+}
+
+const tbody = document.getElementById('tableBody');
+for(let i=1;i<=30;i++){
+const tr = document.createElement('tr');
+
+const tdSize = document.createElement('td');
+tdSize.textContent = i;
+tr.appendChild(tdSize);
+
+const tdInput = document.createElement('td');
+const input = document.createElement('input');
+input.type='number';
+input.id='amount-'+i;
+input.min='1';
+input.value='1';
+tdInput.appendChild(input);
+tr.appendChild(tdInput);
+
+const tdButtons = document.createElement('td');
+['Zabrane','Zaniesione'].forEach(action=>{
+const btn = document.createElement('button');
+btn.textContent=action;
+btn.onclick=()=>addAction(i, action);
+tdButtons.appendChild(btn);
+});
+tr.appendChild(tdButtons);
+
+const tdStock = document.createElement('td');
+tdStock.id = 'stock-'+i;
+tdStock.textContent = 0; // początkowy stan
+tr.appendChild(tdStock);
+
+tbody.appendChild(tr);
+updateStockDisplay(i); // wyświetlenie aktualnego stanu
+}
+
+let userName = sessionStorage.getItem('magazyn_user');
+if(!userName){
+userName = prompt("Wpisz swoje imię:") || "Nieznany";
+sessionStorage.setItem('magazyn_user', userName);
+}
+
+// Pobieranie danych
+async function refreshData(){
+const res = await fetch('/.netlify/functions/api'); // Netlify
+// const res = await fetch('/api/magazyn'); // Vercel
+const data = await res.json();
+
+const hDiv = document.getElementById('historyLog');
+hDiv.innerHTML = '';
+data.history.forEach(e=>{
+const div = document.createElement('div');
+div.textContent = `[${e.time}] ${e.user}: ${e.action} ${e.amount} – ${e.product} ${e.size || ''}`;
+hDiv.appendChild(div);
+});
+}
+
+// Dodawanie operacji
+async function addAction(productName, size, action, amount){
+await fetch('/.netlify/functions/api', { // Netlify
+// await fetch('/api/magazyn', { // Vercel
+method: 'POST',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify({ product: productName, size, action, amount, user: userName })
+});
+refreshData();
+}
+
+// Odświeżanie co 5 sekund
+setInterval(refreshData, 5000);
+refreshData();
+
+</script>
+
+</body>
+</html>

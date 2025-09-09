@@ -1,0 +1,34 @@
+const fs = require('fs');
+const path = require('path');
+
+const DATA_FILE = path.join(__dirname, 'data.json');
+
+exports.handler = async (event, context) => {
+let data = JSON.parse(fs.readFileSync(DATA_FILE));
+
+if(event.httpMethod === 'GET'){
+return { statusCode: 200, body: JSON.stringify(data) };
+}
+
+if(event.httpMethod === 'POST'){
+const { product, size, action, amount, user } = JSON.parse(event.body);
+
+// Aktualizacja historii
+data.history.unshift({
+time: new Date().toLocaleString(),
+user, product, size, action, amount
+});
+
+// Aktualizacja stanu magazynu
+const key = `${product}-${size}`;
+if(!data.stock[key]) data.stock[key] = 0;
+if(action === 'Zabrane') data.stock[key] -= amount;
+else data.stock[key] += amount;
+if(data.stock[key] < 0) data.stock[key] = 0;
+
+fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
+return { statusCode: 200, body: JSON.stringify(data) };
+}
+
+return { statusCode: 400, body: 'Invalid request' };
+};

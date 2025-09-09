@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magazyn Styropianu</title>
+<style>
+body{font-family:Arial,sans-serif;margin:20px;background:#f7f7f7;color:#111;}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+h1{font-size:1.4rem;margin:0;}
+.card{background:white;padding:12px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.06);margin-bottom:14px;}
+section.products-section{display:flex;gap:20px;}
+section.products-section div{flex:1;}
+ul.products{list-style:square;padding-left:20px;}
+ul.products li{margin:6px 0;}
+ul.products a.pod-namiotem { color: black; text-decoration: none; }
+ul.products a.zwykly { color: gold; text-decoration: none; }
+ul.products a:hover { opacity: 0.8; }
+button{padding:6px 10px;border-radius:6px;border:1px solid #ddd;background:#fff;cursor:pointer;margin-top:5px;}
+input[type="number"]{width:80px;padding:5px;border-radius:5px;border:1px solid #ccc;}
+.history{max-height:400px;overflow:auto;}
+.small{font-size:0.9rem;color:#555;}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Magazyn - paczki styropianu</h1>
+<div class="small">Dane zapisane lokalnie w przeglądarce</div>
+</header>
+
+<section class="card products-section">
+<div>
+<h2>Pod namiotem</h2>
+<ul class="products">
+<li><a href="produkt.html?name=Styropmin Passive PRO 30 " class="pod-namiotem">Styropmin Passive PRO 30 ↘ (pod namiotem)</a></li>
+<li><a href="produkt.html?name=Styropmin Passive PRO 31" class="pod-namiotem">Styropmin Passive PRO 31 ↘ (pod namiotem)</a></li>
+<li><a href="produkt.html?name=Styropmin Passive PRO 80" class="pod-namiotem">Styropmin Passive PRO 80 ↘ (pod namiotem)</a></li>
+<li><a href="produkt.html?name=Styropmin Passive PRO 100" class="pod-namiotem">Styropmin Passive PRO 100 ↘ (pod namiotem)</a></li>
+<li><a href="produkt.html?name=Styropmin PRO 150 " class="pod-namiotem">Styropmin PRO 150 ↘ (pod namiotem)</a></li>
+<li><a href="produkt.html?name=Styropmin PRO 200" class="pod-namiotem">Styropmin PRO 200 ↘ (pod namiotem)</a></li>
+<li><a href="produkt.html?name=Parking Premium 200" class="pod-namiotem">Parking Premium 200 ↘ (pod namiotem)</a></li>
+</ul>
+</div>
+
+<div>
+<h2>Na Hali</h2>
+<ul class="products">
+<li><a href="produkt.html?name=Fasada Standard 045" class="zwykly">Fasada Standard 045</a></li>
+<li><a href="produkt.html?name=Fasada Plus 042" class="zwykly">Fasada Plus 042</a></li>
+<li><a href="produkt.html?name=Fasada Extra 040" class="zwykly">Fasada Extra 040</a></li>
+<li><a href="produkt.html?name=Fasada Premium 038" class="zwykly">Fasada Premium 038</a></li>
+<li><a href="produkt.html?name=Fasada Pasywna Plus 033" class="zwykly">Fasada Pasywna Plus 033</a></li>
+<li><a href="produkt.html?name=Fasada Pasywna Extra 032" class="zwykly">Fasada Pasywna Extra 032</a></li>
+<li><a href="produkt.html?name=Fasada Pasywna Premium 031" class="zwykly">Fasada Pasywna Premium 031</a></li>
+<li><a href="produkt.html?name=Dach/Podłoga Standard 040" class="zwykly">Dach/Podłoga Standard 040</a></li>
+<li><a href="produkt.html?name=Dach/Podłoga Plus 070" class="zwykly">Dach/Podłoga Plus 070</a></li>
+<li><a href="produkt.html?name=Dach/Podłoga Extra 080" class="zwykly">Dach/Podłoga Extra 080</a></li>
+<li><a href="produkt.html?name=Dach/Podłoga Premium 100" class="zwykly">Dach/Podłoga Premium 100</a></li>
+<li><a href="produkt.html?name=Hydro 036" class="zwykly">Hydro 036</a></li>
+<li><a href="produkt.html?name=Parking Extra 150" class="zwykly">Parking Extra 150</a></li>
+<li><a href="produkt.html?name=Styropmin Fasada PRO 40" class="zwykly">Styropmin Fasada PRO 40</a></li>
+<li><a href="produkt.html?name=Styropmin Fasada PRO 42" class="zwykly">Styropmin Fasada PRO 42</a></li>
+<li><a href="produkt.html?name=Styropmin Fasada PRO 45" class="zwykly">Styropmin Fasada PRO 45</a></li>
+<li><a href="produkt.html?name=Styropmin Fasada PRO 70" class="zwykly">Styropmin Fasada PRO 70</a></li>
+<li><a href="produkt.html?name=Styropmin DP CS PRO 60" class="zwykly">Styropmin DP CS PRO 60</a></li>
+<li><a href="produkt.html?name=Styropmin DP CS PRO 70" class="zwykly">Styropmin DP CS PRO 70</a></li>
+<li><a href="produkt.html?name=Styropmin DP CS PRO 80" class="zwykly">Styropmin DP CS PRO 80</a></li>
+<li><a href="produkt.html?name=Styropmin DP CS PRO 100" class="zwykly">Styropmin DP CS PRO 100</a></li>
+</ul>
+</div>
+</section>
+
+<section class="card">
+<h3>Historia operacji</h3>
+<div class="history" id="historyLog"></div>
+</section>
+<div style="margin-top:10px;">
+<button onclick="clearHistory()">Usuń historię operacji</button>
+</div>
+
+<script>
+function clearHistory(){
+if(confirm("Czy na pewno chcesz usunąć całą historię operacji?")){
+localStorage.removeItem('magazyn_history_multi');
+renderHistory();
+alert("Historia operacji została usunięta.");
+}
+}
+</script>
+let userName = sessionStorage.getItem('magazyn_user');
+if(!userName){
+userName = prompt("Wpisz swoje imię:") || "Nieznany";
+sessionStorage.setItem('magazyn_user', userName);
+}
+
+// Pobieranie danych
+async function refreshData(){
+const res = await fetch('/.netlify/functions/api'); // Netlify
+// const res = await fetch('/api/magazyn'); // Vercel
+const data = await res.json();
+
+const hDiv = document.getElementById('historyLog');
+hDiv.innerHTML = '';
+data.history.forEach(e=>{
+const div = document.createElement('div');
+div.textContent = `[${e.time}] ${e.user}: ${e.action} ${e.amount} – ${e.product} ${e.size || ''}`;
+hDiv.appendChild(div);
+});
+}
+
+// Dodawanie operacji
+async function addAction(productName, size, action, amount){
+await fetch('/.netlify/functions/api', { // Netlify
+// await fetch('/api/magazyn', { // Vercel
+method: 'POST',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify({ product: productName, size, action, amount, user: userName })
+});
+refreshData();
+}
+
+// Odświeżanie co 5 sekund
+setInterval(refreshData, 5000);
+refreshData();
+
+
+<script>
+const HISTORY_KEY='magazyn_history_multi';
+let userName = sessionStorage.getItem('magazyn_user');
+if(!userName){
+userName = prompt("Wpisz swoje imię:");
+if(!userName) userName = "Nieznany";
+sessionStorage.setItem('magazyn_user', userName);
+}
+
+function nowString(){ return new Date().toLocaleString('pl-PL'); }
+function loadHistory(){return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");}
+function saveHistory(hist){localStorage.setItem(HISTORY_KEY,JSON.stringify(hist));}
+function addHistoryEntry(entry){
+let hist = loadHistory();
+hist.unshift(entry);
+saveHistory(hist);
+renderHistory();
+}
+function renderHistory(){
+const h = document.getElementById('historyLog');
+h.innerHTML='';
+loadHistory().forEach(e=>{
+const div = document.createElement('div');
+div.textContent = `[${e.time}] ${e.user}: ${e.action} ${e.amount>0?e.amount:''} – ${e.type}`;
+h.appendChild(div);
+});
+}
+
+function addAction(){
+const type = prompt("Produkt:");
+if(!type) return;
+const action = prompt("Akcja (Zabrane/Zaniesione/Dodano):");
+if(!action) return;
+let amount = Number(prompt("Ilość:"));
+if(isNaN(amount) || amount<0) amount = 1;
+addHistoryEntry({time: nowString(), user: userName, type, action, amount});
+}
+
+renderHistory();
+</script>
+
+<div style="margin-top:15px;">
+<button onclick="addAction()">Dodaj operację</button>
+<button onclick="sessionStorage.removeItem('magazyn_user'); location.reload();">Zmień użytkownika</button>
+</div>
+
+</body>
+</html>
